@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Frosted circular glass plate -->
+    <path
+        android:fillColor="#28FFFFFF"
+        android:pathData="M54,24A30,30 0 1,1 53.99,24Z" />
+    <path
+        android:strokeColor="#90FFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000"
+        android:pathData="M54,24A30,30 0 1,1 53.99,24Z" />
+    <!-- Wi-Fi arcs -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M36,49 A25,25 0 0,1 72,49" />
+    <path
+        android:strokeColor="#FF7DD3FC"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M42.5,56.5 A16,16 0 0,1 65.5,56.5" />
+    <!-- Lightning core dot -->
+    <path
+        android:fillColor="#FF2DD4BF"
+        android:pathData="M54,60 A5.2,5.2 0 1,1 53.99,60Z" />
+</vector>

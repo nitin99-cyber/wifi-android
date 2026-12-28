@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MMMUT Wi-Fi</string>
+    <string name="widget_label">MMMUT Wi-Fi</string>
+    <string name="widget_description">Quick sign-in and sign-out for MMMUT campus Wi-Fi</string>
+    <string name="widget_status_desc">Connection status</string>
+    <string name="widget_hint">Tap Sign in</string>
+    <string name="widget_refresh_desc">Refresh status</string>
+    <string name="tile_label">MMMUT Wi-Fi</string>
+    <string name="btn_login">Sign in</string>
+    <string name="btn_logout">Sign out</string>
+</resources>

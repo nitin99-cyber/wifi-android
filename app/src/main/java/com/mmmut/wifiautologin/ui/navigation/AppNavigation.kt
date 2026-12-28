@@ -8,6 +8,11 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -16,8 +21,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -41,8 +44,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mmmut.wifiautologin.ui.components.UpdateFlowDialog
+import com.mmmut.wifiautologin.ui.screens.about.AboutDeveloperScreen
 import com.mmmut.wifiautologin.ui.screens.about.AboutScreen
-import com.mmmut.wifiautologin.ui.screens.about.LicensesScreen
 import com.mmmut.wifiautologin.ui.screens.activity.ActivityScreen
 import com.mmmut.wifiautologin.ui.screens.credentials.CredentialsScreen
 import com.mmmut.wifiautologin.ui.screens.faq.FaqScreen
@@ -151,22 +154,11 @@ fun AppNavigation(viewModel: MainViewModel) {
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 if (showTopLevelNav && !useNavRail) {
-                    NavigationBar {
-                        topLevelTabs.forEach { tab ->
-                            val selected = currentRoute == tab.destination.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { navigateTopLevel(tab.destination) },
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                        contentDescription = null
-                                    )
-                                },
-                                label = { Text(tab.label) }
-                            )
-                        }
-                    }
+                    FloatingLightNavBar(
+                        tabs = topLevelTabs,
+                        currentRoute = currentRoute,
+                        onSelectTab = navigateTopLevel
+                    )
                 }
             }
         ) { innerPadding ->
@@ -203,7 +195,57 @@ fun AppNavigation(viewModel: MainViewModel) {
                 Box(modifier = Modifier.weight(1f)) {
                     NavHost(
                         navController = navController,
-                        startDestination = startDestination
+                        startDestination = startDestination,
+                        enterTransition = {
+                            val fromIdx = topLevelTabs.indexOfFirst { it.destination.route == initialState.destination.route }
+                            val toIdx = topLevelTabs.indexOfFirst { it.destination.route == targetState.destination.route }
+                            if (fromIdx != -1 && toIdx != -1 && fromIdx != toIdx) {
+                                val direction = if (toIdx > fromIdx) {
+                                    AnimatedContentTransitionScope.SlideDirection.Left
+                                } else {
+                                    AnimatedContentTransitionScope.SlideDirection.Right
+                                }
+                                slideIntoContainer(
+                                    towards = direction,
+                                    animationSpec = tween(280, easing = FastOutSlowInEasing),
+                                    initialOffset = { it / 5 }
+                                ) + fadeIn(tween(240))
+                            } else {
+                                fadeIn(tween(240))
+                            }
+                        },
+                        exitTransition = {
+                            val fromIdx = topLevelTabs.indexOfFirst { it.destination.route == initialState.destination.route }
+                            val toIdx = topLevelTabs.indexOfFirst { it.destination.route == targetState.destination.route }
+                            if (fromIdx != -1 && toIdx != -1 && fromIdx != toIdx) {
+                                val direction = if (toIdx > fromIdx) {
+                                    AnimatedContentTransitionScope.SlideDirection.Left
+                                } else {
+                                    AnimatedContentTransitionScope.SlideDirection.Right
+                                }
+                                slideOutOfContainer(
+                                    towards = direction,
+                                    animationSpec = tween(260, easing = FastOutSlowInEasing),
+                                    targetOffset = { it / 6 }
+                                ) + fadeOut(tween(180))
+                            } else {
+                                fadeOut(tween(180))
+                            }
+                        },
+                        popEnterTransition = {
+                            slideIntoContainer(
+                                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                                animationSpec = tween(260, easing = FastOutSlowInEasing),
+                                initialOffset = { it / 5 }
+                            ) + fadeIn(tween(220))
+                        },
+                        popExitTransition = {
+                            slideOutOfContainer(
+                                towards = AnimatedContentTransitionScope.SlideDirection.Right,
+                                animationSpec = tween(240, easing = FastOutSlowInEasing),
+                                targetOffset = { it / 5 }
+                            ) + fadeOut(tween(180))
+                        }
                     ) {
                         composable(AppDestination.ONBOARDING.route) {
                             OnboardingScreen(
@@ -232,12 +274,24 @@ fun AppNavigation(viewModel: MainViewModel) {
                                 onSignOut = { viewModel.signOut() },
                                 onToggleAutoLogin = toggleAutoLoginWithNotificationPrompt,
                                 onToggleNotifications = toggleNotifications,
-                                onSelectAccountSlot = viewModel::selectActiveSlot,
-                                onOpenCredentials = { navController.navigate(AppDestination.CREDENTIALS.route) { launchSingleTop = true } },
-                                onOpenAbout = { navController.navigate(AppDestination.ABOUT.route) { launchSingleTop = true } },
-                                onOpenFaq = { navController.navigate(AppDestination.FAQ.route) { launchSingleTop = true } },
-                                onOpenUpdateCheck = viewModel::checkForUpdates,
+                                onOpenAccounts = { navigateTopLevel(AppDestination.CREDENTIALS) },
+                                onReplayGuide = {
+                                    navController.navigate(AppDestination.ONBOARDING_REPLAY.route) { launchSingleTop = true }
+                                },
                                 onDismissFeatureTour = viewModel::completeFeatureTour
+                            )
+                        }
+
+                        composable(AppDestination.CREDENTIALS.route) {
+                            CredentialsScreen(
+                                accounts = uiState.accounts,
+                                activeSlot = uiState.activeSlot,
+                                autoSwitchBackup = uiState.autoSwitchBackup,
+                                encryptionAvailable = uiState.encryptionAvailable,
+                                onSaveAccount = viewModel::saveAccount,
+                                onClearAllAccounts = viewModel::clearAllAccounts,
+                                onSetActiveSlot = viewModel::selectActiveSlot,
+                                onToggleAutoSwitchBackup = viewModel::setAutoSwitchBackup
                             )
                         }
 
@@ -251,12 +305,6 @@ fun AppNavigation(viewModel: MainViewModel) {
                         composable(AppDestination.SETTINGS.route) {
                             SettingsScreen(
                                 uiState = uiState,
-                                onOpenCredentials = { navController.navigate(AppDestination.CREDENTIALS.route) { launchSingleTop = true } },
-                                onSignOutDevice = { viewModel.signOut() },
-                                onClearAllCredentials = viewModel::clearAllAccounts,
-                                onToggleAutoLogin = toggleAutoLoginWithNotificationPrompt,
-                                onToggleAutoSwitchBackup = viewModel::setAutoSwitchBackup,
-                                onToggleNotifications = toggleNotifications,
                                 onRequestLocationPermission = {
                                     locationPermLauncher.launch(
                                         arrayOf(
@@ -266,52 +314,36 @@ fun AppNavigation(viewModel: MainViewModel) {
                                     )
                                 },
                                 onOpenBatterySettings = openBatterySettings,
-                                onSetAppearance = viewModel::setAppearanceMode,
-                                onToggleDynamicColor = viewModel::setDynamicColorEnabled,
                                 onSaveUpdateFeedUrl = viewModel::setUpdateFeedUrl,
                                 onCheckForUpdates = viewModel::checkForUpdates,
+                                onOpenFaq = { navController.navigate(AppDestination.FAQ.route) { launchSingleTop = true } },
                                 onReplayOnboarding = {
                                     navController.navigate(AppDestination.ONBOARDING_REPLAY.route) { launchSingleTop = true }
                                 },
-                                onOpenAbout = { navController.navigate(AppDestination.ABOUT.route) { launchSingleTop = true } },
-                                onOpenFaq = { navController.navigate(AppDestination.FAQ.route) { launchSingleTop = true } },
-                                onOpenLicenses = { navController.navigate(AppDestination.LICENSES.route) { launchSingleTop = true } }
-                            )
-                        }
-
-                        composable(AppDestination.CREDENTIALS.route) {
-                            CredentialsScreen(
-                                accounts = uiState.accounts,
-                                activeSlot = uiState.activeSlot,
-                                encryptionAvailable = uiState.encryptionAvailable,
-                                onBack = { navController.popBackStack() },
-                                onSaveAccount = viewModel::saveAccount,
-                                onClearAccount = viewModel::clearAccount,
-                                onSetActiveSlot = viewModel::selectActiveSlot
+                                onOpenAboutDeveloper = {
+                                    navController.navigate(AppDestination.ABOUT_DEVELOPER.route) { launchSingleTop = true }
+                                }
                             )
                         }
 
                         composable(AppDestination.ABOUT.route) {
-                            AboutScreen(
+                            AboutScreen()
+                        }
+
+                        composable(AppDestination.ABOUT_DEVELOPER.route) {
+                            AboutDeveloperScreen(
                                 onBack = { navController.popBackStack() },
-                                onOpenBatterySettings = openBatterySettings,
-                                onCheckForUpdates = viewModel::checkForUpdates,
-                                onOpenFaq = { navController.navigate(AppDestination.FAQ.route) { launchSingleTop = true } },
-                                onOpenLicenses = { navController.navigate(AppDestination.LICENSES.route) { launchSingleTop = true } }
+                                onMessage = viewModel::emitMessage
                             )
                         }
 
                         composable(AppDestination.FAQ.route) {
                             FaqScreen(
                                 onBack = { navController.popBackStack() },
-                                onOpenCredentials = { navController.navigate(AppDestination.CREDENTIALS.route) { launchSingleTop = true } },
+                                onOpenCredentials = { navigateTopLevel(AppDestination.CREDENTIALS) },
                                 onOpenBatterySettings = openBatterySettings,
                                 onReplayGuide = { navController.navigate(AppDestination.ONBOARDING_REPLAY.route) { launchSingleTop = true } }
                             )
-                        }
-
-                        composable(AppDestination.LICENSES.route) {
-                            LicensesScreen(onBack = { navController.popBackStack() })
                         }
                     }
                 }

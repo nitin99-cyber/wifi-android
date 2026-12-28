@@ -30,16 +30,20 @@ data class MainUiState(
     val loginCount: Int = 0,
     val autoLoginEnabled: Boolean = false,
     val notificationsEnabled: Boolean = false,
-    val autoSwitchBackup: Boolean = false,
-    val appearanceMode: AppearanceMode = AppearanceMode.SYSTEM,
-    val dynamicColorEnabled: Boolean = true,
+    val autoSwitchBackup: Boolean = true,
+    val appearanceMode: AppearanceMode = AppearanceMode.LIGHT,
+    val dynamicColorEnabled: Boolean = false,
     val history: List<AuthEvent> = emptyList(),
     val updateFeedUrl: String = "",
     val updateState: UpdateState = UpdateState.Idle,
     val encryptionAvailable: Boolean = true,
     val lastUpdatedMs: Long = 0L,
     val connectedMmmutSsid: String? = null,
-    val hasLocationPermission: Boolean = false
+    val hasLocationPermission: Boolean = false,
+    // Skeleton slots ready for manual live measurement logic
+    val pingMs: Int? = null,
+    val latencyMs: Int? = null,
+    val connectedDurationLabel: String? = null
 ) {
     val activeAccount: SavedAccount?
         get() = accounts.firstOrNull { it.slot == activeSlot }

@@ -1,68 +1,81 @@
 package com.mmmut.wifiautologin.ui.screens.about
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.BatterySaver
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mmmut.wifiautologin.BuildConfig
-import com.mmmut.wifiautologin.ui.components.SettingsListItem
+import com.mmmut.wifiautologin.ui.theme.OranienbaumFontFamily
+import com.mmmut.wifiautologin.ui.theme.TourCanvasWhite
+import com.mmmut.wifiautologin.ui.theme.TourCardSurface
+import com.mmmut.wifiautologin.ui.theme.TourDeepIndigo
+import com.mmmut.wifiautologin.ui.theme.TourDeepIndigoBorder
+import com.mmmut.wifiautologin.ui.theme.TourDeepIndigoTint
+import com.mmmut.wifiautologin.ui.theme.TourForestGreen
+import com.mmmut.wifiautologin.ui.theme.TourForestGreenBorder
+import com.mmmut.wifiautologin.ui.theme.TourForestGreenTint
+import com.mmmut.wifiautologin.ui.theme.TourInkPrimary
+import com.mmmut.wifiautologin.ui.theme.TourInkSecondary
+import com.mmmut.wifiautologin.ui.theme.TourRoyalBlue
+import com.mmmut.wifiautologin.ui.theme.TourRoyalBlueBorder
+import com.mmmut.wifiautologin.ui.theme.TourRoyalBlueTint
+import com.mmmut.wifiautologin.ui.theme.TourSlateNavy
+import com.mmmut.wifiautologin.ui.theme.TourSlateNavyBorder
+import com.mmmut.wifiautologin.ui.theme.TourSlateNavyTint
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(
-    onBack: () -> Unit,
-    onOpenBatterySettings: () -> Unit,
-    onCheckForUpdates: () -> Unit,
-    onOpenFaq: () -> Unit,
-    onOpenLicenses: () -> Unit
-) {
-    var showHowItWorks by remember { mutableStateOf(true) }
-    var showPrivacy by remember { mutableStateOf(false) }
-
+fun AboutScreen() {
     Scaffold(
+        containerColor = TourCanvasWhite,
         topBar = {
             TopAppBar(
-                title = { Text("About") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = TourCanvasWhite,
+                    titleContentColor = TourInkPrimary
+                ),
+                title = {
+                    Text(
+                        text = "About",
+                        fontFamily = OranienbaumFontFamily,
+                        fontSize = 28.sp
+                    )
                 }
             )
         }
@@ -70,126 +83,234 @@ fun AboutScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(TourCanvasWhite)
                 .padding(innerPadding),
             contentAlignment = Alignment.TopCenter
         ) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .widthIn(max = 640.dp)
+                    .widthIn(max = 640.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 20.dp)
+                item(key = "about_app") {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(22.dp),
+                        color = TourRoyalBlueTint,
+                        border = BorderStroke(1.dp, TourRoyalBlueBorder)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Wifi,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "MMMUT WiFi Auto Login",
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Version ${BuildConfig.VERSION_NAME}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Automatically signs in to the MMMUT campus Wi-Fi captive portal.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                }
-
-                item {
-                    SettingsListItem(
-                        headline = "How it works",
-                        trailing = {
-                            Icon(
-                                imageVector = if (showHowItWorks) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                contentDescription = null
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(CircleShape)
+                                        .background(TourCanvasWhite),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Wifi,
+                                        contentDescription = null,
+                                        tint = TourRoyalBlue,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = "MMMUT Wi-Fi",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = TourInkPrimary
+                                    )
+                                    Text(
+                                        text = "Version ${BuildConfig.VERSION_NAME}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TourInkSecondary
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "A lightweight campus utility that signs you in to MMMUT Wi-Fi automatically, lets you keep a backup login ready, and gives one-tap control from your home screen and pull-down menu.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TourInkSecondary
                             )
-                        },
-                        onClick = { showHowItWorks = !showHowItWorks }
-                    )
-                    AnimatedVisibility(visible = showHowItWorks) {
-                        Text(
-                            text = "1. Save up to two campus Wi-Fi accounts.\n" +
-                                "2. When you join campus Wi-Fi, your phone wakes this app briefly.\n" +
-                                "3. The app checks that you are really on MMMUT Wi-Fi first.\n" +
-                                "4. It signs you in automatically using your active account.\n" +
-                                "5. Check Home, Activity, the home-screen button, or your pull-down shortcut anytime.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                        )
+                        }
                     }
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                 }
 
-                item {
-                    SettingsListItem(
-                        headline = "Privacy and safety",
-                        leadingIcon = Icons.Outlined.Security,
-                        trailing = {
-                            Icon(
-                                imageVector = if (showPrivacy) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                contentDescription = null
+                item(key = "how_it_works") {
+                    AboutSectionCard(
+                        icon = Icons.Outlined.Info,
+                        title = "How this app works",
+                        accent = TourDeepIndigo,
+                        tint = TourDeepIndigoTint,
+                        border = TourDeepIndigoBorder
+                    ) {
+                        val steps = listOf(
+                            "Save Account 1 (and an optional backup Account 2) on the Accounts page.",
+                            "Turn on Automatic sign-in on the Home page.",
+                            "When you join MMMUT Wi-Fi, Android wakes the app briefly without draining battery.",
+                            "The app checks that you are really on campus Wi-Fi before sending your login.",
+                            "If Account 1 refuses or hits its limit, Account 2 is tried automatically.",
+                            "Check live status on Home, or tap the pull-down shortcut / widget anytime."
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            steps.forEachIndexed { idx, line ->
+                                Row(
+                                    verticalAlignment = Alignment.Top,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .clip(CircleShape)
+                                            .background(TourDeepIndigo),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "${idx + 1}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = TourCanvasWhite,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = line,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = TourInkPrimary,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item(key = "privacy_safety") {
+                    AboutSectionCard(
+                        icon = Icons.Outlined.Security,
+                        title = "Privacy and safety",
+                        accent = TourForestGreen,
+                        tint = TourForestGreenTint,
+                        border = TourForestGreenBorder
+                    ) {
+                        BulletLines(
+                            listOf(
+                                "Stored only on your phone: Saved usernames and passwords are encrypted locally and never backed up to the cloud.",
+                                "No ads or tracking: The app collects zero analytics, ad IDs, or personal telemetry.",
+                                "Plain campus Wi-Fi note: The MMMUT campus login page itself uses local HTTP (not HTTPS), just like logging in through a browser.",
+                                "Smart retry pause: Wrong passwords pause auto sign-in for 5 minutes so your account is not spammed."
                             )
-                        },
-                        onClick = { showPrivacy = !showPrivacy }
-                    )
-                    AnimatedVisibility(visible = showPrivacy) {
-                        Text(
-                            text = "• Kept on your phone: Your saved logins stay locked inside your phone and are never backed up to the cloud.\n" +
-                                "• Campus Wi-Fi note: The campus login page itself uses a plain local connection (HTTP), so this app sends only what the login page asks for.\n" +
-                                "• No tracking: Zero ads, trackers, or analytics.\n" +
-                                "• Pause on wrong password: If a login fails, auto sign-in pauses for 5 minutes so your account does not keep retrying.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                         )
                     }
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                 }
 
-                item {
-                    SettingsListItem(
-                        headline = "Keep auto sign-in active",
-                        supporting = "Open battery settings if your phone pauses automatic sign-in",
-                        leadingIcon = Icons.Outlined.BatterySaver,
-                        onClick = onOpenBatterySettings
-                    )
-                    SettingsListItem(
-                        headline = "Check for updates",
-                        supporting = "Look for a newer version of this app",
-                        leadingIcon = Icons.Outlined.SystemUpdate,
-                        onClick = onCheckForUpdates
-                    )
-                    SettingsListItem(
-                        headline = "Help & FAQ",
-                        supporting = "Common Wi-Fi login issues and easy fixes",
-                        leadingIcon = Icons.Outlined.HelpOutline,
-                        onClick = onOpenFaq
-                    )
-                    SettingsListItem(
-                        headline = "Open-source licenses",
-                        supporting = "Libraries bundled with this app",
-                        leadingIcon = Icons.Outlined.Description,
-                        onClick = onOpenLicenses
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
+                item(key = "regulations") {
+                    AboutSectionCard(
+                        icon = Icons.Outlined.Gavel,
+                        title = "Regulations this app follows",
+                        accent = TourSlateNavy,
+                        tint = TourSlateNavyTint,
+                        border = TourSlateNavyBorder
+                    ) {
+                        BulletLines(
+                            listOf(
+                                "On-device data protection: Follows strict local-only storage principles—no external server stores or shares your credentials.",
+                                "Least-privilege Android permissions: Asks only for what is needed. Location is optional and only used to read the Wi-Fi network name.",
+                                "User control and right to delete: You can edit, pause, or permanently remove both saved accounts at any moment.",
+                                "Transparent security disclosure: Honestly notes how the campus Wi-Fi network transfers login details so you can make informed choices.",
+                                "Fair campus network usage: Respects MMMUT IT policies—stops retrying on failed credentials and pauses after manual sign-out."
+                            )
+                        )
+                    }
                 }
+
+                item(key = "bottom_space") {
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutSectionCard(
+    icon: ImageVector,
+    title: String,
+    accent: Color,
+    tint: Color,
+    border: Color,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = TourCanvasWhite,
+        border = BorderStroke(1.dp, border)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(tint),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TourInkPrimary
+                )
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = TourCardSurface
+            ) {
+                Box(modifier = Modifier.padding(14.dp)) {
+                    content()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BulletLines(lines: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        lines.forEach { line ->
+            Row(verticalAlignment = Alignment.Top) {
+                Text(
+                    text = "•",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TourInkPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TourInkSecondary,
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }

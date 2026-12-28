@@ -48,7 +48,7 @@ class AppStateStore(context: Context) {
     fun isNotificationsEnabled(): Boolean = prefs.getBoolean(KEY_NOTIFICATIONS, true)
     fun setNotificationsEnabled(enabled: Boolean) = prefs.edit().putBoolean(KEY_NOTIFICATIONS, enabled).apply()
 
-    fun isAutoSwitchBackupEnabled(): Boolean = prefs.getBoolean(KEY_AUTO_SWITCH_BACKUP, false)
+    fun isAutoSwitchBackupEnabled(): Boolean = prefs.getBoolean(KEY_AUTO_SWITCH_BACKUP, true)
     fun setAutoSwitchBackupEnabled(enabled: Boolean) =
         prefs.edit().putBoolean(KEY_AUTO_SWITCH_BACKUP, enabled).apply()
 

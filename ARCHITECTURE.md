@@ -7,7 +7,7 @@ This project keeps **Core Business Logic** and **UI Presentation** strictly sepa
 ## Package Boundaries
 
 ```text
-android/app/src/main/java/com/mmmut/wifiautologin/
+app/src/main/java/com/mmmut/wifiautologin/
 │
 ├── core/          # [CORE - DO NOT EDIT FOR UI CHANGES] Pure Kotlin portal engine
 │   ├── PortalConfig.kt         # Endpoints, timeouts, retry & lockout constants

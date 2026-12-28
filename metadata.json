@@ -1,0 +1,5 @@
+{
+  "name": "MMMUT Wi-Fi",
+  "description": "Automatic captive portal sign-in utility for MMMUT campus Wi-Fi with encrypted dual accounts, Quick Settings Tile, and home-screen widget.",
+  "requestFramePermissions": []
+}

@@ -14,10 +14,8 @@ Native **Jetpack Compose + Material Design 3** utility app that automatically si
 See [ARCHITECTURE.md](ARCHITECTURE.md). All UI code lives under `ui/`; all core authentication, encryption, automation, and update logic lives separately under `core/`, `data/`, `automation/`, and `update/`.
 
 ## Build & Test
-```powershell
-cd android
-# Generate local.properties pointing to your Android SDK, then:
-gradle testDebugUnitTest lintDebug assembleDebug
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-For release signing, provide `android/keystore.properties` or `MMMUT_KEYSTORE_*` environment variables (never commit keystores).
+For release signing, provide `keystore.properties` or `MMMUT_KEYSTORE_*` environment variables (never commit keystores).
